@@ -2,6 +2,7 @@
 
 namespace API\Managers;
 
+use API\Enums\ContextBrokerImplementationName;
 use API\Enums\MimeType;
 use API\Exceptions\ManagerException\TemporalEntityPropertyManagerException;
 use API\Models\ContextBroker;
@@ -66,6 +67,10 @@ class TemporalEntityPropertyManager
                     $request->setMethod(HttpRequestMethods::GET);
                     $request->setUrl("{$this->contextBroker->getUrl()}/ngsi-ld/v1/temporal/entities/{$temporalEntityProperty->id}");
                     $request->setUrlQueryParameter("attrs", $temporalEntityProperty->name);
+                    if ($this->contextBroker->implementationName === ContextBrokerImplementationName::Scorpio->value) {
+                        $request->setUrlQueryParameter("options", "sysAttrs");
+                        $request->setUrlQueryParameter("timeproperty", "observedAt");
+                    }
                     $request->setHeader("Accept", MimeType::Json->value);
                     $request->setHeader("Link", Utils::buildLinkHeader($this->workspace->getContextUrl()));
                     $request->setTimeout($_ENV["REQUESTS_TIMEOUT"]);

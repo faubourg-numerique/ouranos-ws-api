@@ -63,7 +63,7 @@ class SubscriptionController extends Controller
 
         Validation::validateSubscriptionCreation($data);
 
-        $subscription = new Subscription($data);
+        $subscription = $subscriptionManager->buildSubscription($data);
 
         if (!isset($subscription->id)) {
             $subscription->id = Utils::generateUniqueNgsiLdUrn(Subscription::TYPE);

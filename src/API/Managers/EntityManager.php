@@ -202,7 +202,7 @@ class EntityManager extends NgsiLdManager
         $request->setHeader("Accept", MimeType::Json->value);
         $request->setHeader("Content-Type", MimeType::Json->value);
         $request->setHeader("Link", Utils::buildLinkHeader($this->workspace->getContextUrl()));
-        $request->setJsonBody([$entity], JSON_UNESCAPED_SLASHES);
+        $request->setJsonBody([$this->withoutSystemTimestamps((array) $entity)], JSON_UNESCAPED_SLASHES);
         $request->setTimeout($_ENV["REQUESTS_TIMEOUT"]);
         if ($this->contextBroker->disableCertificateVerification) {
             $request->setDisableCertificateVerification(true);
@@ -235,7 +235,9 @@ class EntityManager extends NgsiLdManager
         $request->setHeader("Accept", MimeType::Json->value);
         $request->setHeader("Content-Type", MimeType::Json->value);
         $request->setHeader("Link", Utils::buildLinkHeader($this->workspace->getContextUrl()));
-        $request->setJsonBody(array_diff_key((array) $entity, array_flip(["id"])), JSON_UNESCAPED_SLASHES);
+        $data = $this->withoutSystemTimestamps((array) $entity);
+        unset($data["id"]);
+        $request->setJsonBody($data, JSON_UNESCAPED_SLASHES);
         $request->setTimeout($_ENV["REQUESTS_TIMEOUT"]);
         if ($this->contextBroker->disableCertificateVerification) {
             $request->setDisableCertificateVerification(true);
@@ -291,5 +293,18 @@ class EntityManager extends NgsiLdManager
         if ($response->getStatusCode() !== HttpResponseStatusCodes::HTTP_NO_CONTENT) {
             throw new EntityManagerException\DeletionException($response);
         }
+    }
+
+    private function withoutSystemTimestamps(array $data): array
+    {
+        unset($data["createdAt"], $data["modifiedAt"]);
+
+        foreach ($data as $name => $value) {
+            if (is_array($value) && !in_array($name, ["@context", "value", "json", "valueList"], true)) {
+                $data[$name] = $this->withoutSystemTimestamps($value);
+            }
+        }
+
+        return $data;
     }
 }

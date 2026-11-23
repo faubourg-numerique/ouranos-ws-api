@@ -2,6 +2,7 @@
 
 namespace API\Managers;
 
+use API\Enums\ContextBrokerImplementationName;
 use API\StaticClasses\Utils;
 use API\Enums\MimeType;
 use API\Exceptions\ManagerException\SubscriptionManagerException;
@@ -11,15 +12,30 @@ use Core\HttpRequestMethods;
 
 class SubscriptionManager extends NgsiLdManager
 {
+    public function buildSubscription(?array $data): Subscription
+    {
+        if ($this->contextBroker->implementationName === ContextBrokerImplementationName::OrionLd->value && isset($data["name"])) {
+            $data["subscriptionName"] = $data["name"];
+        }
+
+        return new Subscription($data);
+    }
+
     public function create(Subscription $subscription): void
     {
+        $data = (array) $subscription;
+        if ($this->contextBroker->implementationName === ContextBrokerImplementationName::OrionLd->value && isset($data["subscriptionName"])) {
+            $data["name"] = $data["subscriptionName"];
+            unset($data["subscriptionName"]);
+        }
+
         $request = new RequestHelper();
         $request->setMethod(HttpRequestMethods::POST);
         $request->setUrl("{$this->contextBroker->getUrl()}/ngsi-ld/v1/subscriptions");
         $request->setHeader("Accept", MimeType::Json->value);
         $request->setHeader("Content-Type", MimeType::Json->value);
         $request->setHeader("Link", Utils::buildLinkHeader($this->workspace->getContextUrl()));
-        $request->setJsonBody($subscription, JSON_UNESCAPED_SLASHES);
+        $request->setJsonBody($data, JSON_UNESCAPED_SLASHES);
         $request->setTimeout($_ENV["REQUESTS_TIMEOUT"]);
         if ($this->contextBroker->disableCertificateVerification) {
             $request->setDisableCertificateVerification(true);
@@ -78,8 +94,7 @@ class SubscriptionManager extends NgsiLdManager
             throw new SubscriptionManagerException\RetrievalException($response);
         }
 
-        $data = $response->getDecodedJsonBody();
-        return new Subscription($data);
+        return $this->buildSubscription($response->getDecodedJsonBody());
     }
 
     public function readMultiple(): array
@@ -129,7 +144,7 @@ class SubscriptionManager extends NgsiLdManager
             $array = $response->getDecodedJsonBody();
 
             foreach ($array as $element) {
-                $subscriptions[] = new Subscription($element);
+                $subscriptions[] = $this->buildSubscription($element);
             }
 
             if ($autoPaginationEnabled) {
