@@ -229,6 +229,14 @@ API::router()->mount("/api", function () {
             API::router()->post("/([^/]+)/synchronize", "Modules\\DSC\\Controllers\\ContractDetailController@synchronize");
         });
 
+        API::router()->mount("/contract-detail-credentials", function () {
+            API::router()->get("/", "Modules\\DSC\\Controllers\\ContractDetailCredentialController@index");
+            API::router()->post("/", "Modules\\DSC\\Controllers\\ContractDetailCredentialController@store");
+            API::router()->get("/([^/]+)", "Modules\\DSC\\Controllers\\ContractDetailCredentialController@show");
+            API::router()->put("/([^/]+)", "Modules\\DSC\\Controllers\\ContractDetailCredentialController@update");
+            API::router()->delete("/([^/]+)", "Modules\\DSC\\Controllers\\ContractDetailCredentialController@destroy");
+        });
+
         API::router()->mount("/data-services", function () {
             API::router()->get("/", "Modules\\DataServices\\Controllers\\DataServiceController@index");
             API::router()->post("/", "Modules\\DataServices\\Controllers\\DataServiceController@store");
