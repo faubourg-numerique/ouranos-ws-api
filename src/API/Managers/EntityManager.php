@@ -194,7 +194,7 @@ class EntityManager extends NgsiLdManager
         return $entities;
     }
 
-    public function update(Entity $entity): void
+    public function update(Entity $entity, bool $allowCreation = false): void
     {
         $request = new RequestHelper();
         $request->setMethod(HttpRequestMethods::POST);
@@ -222,7 +222,8 @@ class EntityManager extends NgsiLdManager
 
         $response = $request->send();
 
-        if ($response->getStatusCode() !== HttpResponseStatusCodes::HTTP_NO_CONTENT) {
+        $statusCode = $response->getStatusCode();
+        if ($statusCode !== HttpResponseStatusCodes::HTTP_NO_CONTENT && (!$allowCreation || $statusCode !== HttpResponseStatusCodes::HTTP_CREATED)) {
             throw new EntityManagerException\UpdateException($response);
         }
     }
