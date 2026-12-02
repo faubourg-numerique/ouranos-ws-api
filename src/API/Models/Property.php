@@ -2,6 +2,7 @@
 
 namespace API\Models;
 
+use API\Enums\NgsiLdAttributeType;
 use API\Traits\Updatable;
 use Core\Model;
 
@@ -10,6 +11,7 @@ class Property extends Model
     use Updatable;
 
     const TYPE = "Property";
+    const COMMAND_TYPES = ["request", "status", "result"];
 
     public string $id;
     public string $name;
@@ -22,6 +24,8 @@ class Property extends Model
     public ?bool $geoPropertyGeographic = null;
     public bool $standard;
     public bool $mandatory;
+    public bool $command = false;
+    public ?string $commandType = null;
     public bool $temporal;
     public ?array $temporalServices = null;
     public bool $multiValued;
@@ -31,9 +35,11 @@ class Property extends Model
 
     public function toEntity(): Entity
     {
-        $entity = new Entity();
-        $entity->setId($this->id);
-        $entity->setType(self::TYPE);
+        $entity = new Entity([
+            "id" => $this->id,
+            "type" => self::TYPE,
+            "command" => ["type" => NgsiLdAttributeType::Property->value, "value" => $this->command]
+        ]);
         $entity->setProperty("name", $this->name);
         if (!is_null($this->description)) {
             $entity->setProperty("description", $this->description);
@@ -56,6 +62,9 @@ class Property extends Model
         }
         $entity->setProperty("standard", $this->standard);
         $entity->setProperty("mandatory", $this->mandatory);
+        if ($this->command && !is_null($this->commandType)) {
+            $entity->setProperty("commandType", $this->commandType);
+        }
         $entity->setProperty("temporal", $this->temporal);
         if (!is_null($this->temporalServices)) {
             $entity->setProperty("temporalServices", $this->temporalServices);
@@ -94,6 +103,8 @@ class Property extends Model
         }
         $this->standard = $entity->getProperty("standard");
         $this->mandatory = $entity->getProperty("mandatory");
+        $this->command = $entity->getProperty("command") ?? false;
+        $this->commandType = $this->command ? $entity->getProperty("commandType") : null;
         $this->temporal = $entity->getProperty("temporal");
         if ($entity->propertyExists("temporalServices")) {
             $this->temporalServices = is_string($entity->getProperty("temporalServices")) ? [$entity->getProperty("temporalServices")] : $entity->getProperty("temporalServices");

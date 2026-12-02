@@ -106,7 +106,12 @@ class PropertyController extends Controller
 
         $data = API::request()->getDecodedJsonBody();
 
+        if (is_array($data) && !array_key_exists("command", $data) && !array_key_exists("commandType", $data)) {
+            $data["command"] = $property->command;
+            $data["commandType"] = $property->commandType;
+        }
         Validation::validateProperty($data);
+        $data["command"] ??= false;
 
         $property->update($data);
 

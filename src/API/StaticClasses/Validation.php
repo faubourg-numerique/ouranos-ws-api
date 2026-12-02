@@ -13,6 +13,7 @@ use API\Enums\NgsiLdPropertyValueType;
 use API\Enums\Scheme;
 use API\Enums\StandardDataModelType;
 use API\Enums\TemporalService;
+use API\Models\Property;
 use API\Modules\DSC\Enums\AuthorizationRegistryImplementationName;
 use API\Modules\DSC\Enums\VCVerifierImplementationName;
 use API\Modules\DSC\Enums\TrustedIssuersListImplementationName;
@@ -431,12 +432,19 @@ final class Validation
             new Rules\Key("ngsiLdType", self::ngsiLdAttributeTypeValidator(), true),
             new Rules\Key("standard", self::booleanValidator(), true),
             new Rules\Key("mandatory", self::booleanValidator(), true),
+            new Rules\Key("command", self::booleanValidator(), false),
             new Rules\Key("temporal", self::booleanValidator(), true),
             new Rules\Key("multiValued", self::booleanValidator(), true),
             new Rules\Key("hasType", self::urnValidator(), true),
             new Rules\Key("hasProperty", new Rules\Nullable(self::urnValidator()), false),
             new Rules\Key("hasWorkspace", self::urnValidator(), true)
         ];
+
+        if (($data["command"] ?? false) === true) {
+            $keys[] = new Rules\Key("commandType", new Rules\In(Property::COMMAND_TYPES, true), true);
+        } else {
+            $keys[] = new Rules\Key("commandType", self::nullValidator(), false);
+        }
 
         if ($data["ngsiLdType"] === NgsiLdAttributeType::Property->value) {
             $keys[] = new Rules\Key("propertyNgsiLdValueType", self::ngsiLdPropertyValueTypeValidator(), true);
