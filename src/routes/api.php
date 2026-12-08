@@ -266,7 +266,7 @@ API::router()->mount("/api", function () {
             API::router()->get("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessController@show");
             API::router()->put("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessController@update");
             API::router()->delete("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessController@destroy");
-            API::router()->post("/([^/]+)/synchronize", "Modules\\DataServices\\Controllers\\DataServiceAccessController@synchronize");
+            API::router()->post("/([^/]+)/publish", "Modules\\DataServices\\Controllers\\DataServiceAccessController@publish");
         });
 
         API::router()->mount("/data-service-access-credentials", function () {
