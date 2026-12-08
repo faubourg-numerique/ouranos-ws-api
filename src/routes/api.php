@@ -226,15 +226,6 @@ API::router()->mount("/api", function () {
             API::router()->get("/([^/]+)", "Modules\\DSC\\Controllers\\ContractDetailController@show");
             API::router()->put("/([^/]+)", "Modules\\DSC\\Controllers\\ContractDetailController@update");
             API::router()->delete("/([^/]+)", "Modules\\DSC\\Controllers\\ContractDetailController@destroy");
-            API::router()->post("/([^/]+)/synchronize", "Modules\\DSC\\Controllers\\ContractDetailController@synchronize");
-        });
-
-        API::router()->mount("/contract-detail-credentials", function () {
-            API::router()->get("/", "Modules\\DSC\\Controllers\\ContractDetailCredentialController@index");
-            API::router()->post("/", "Modules\\DSC\\Controllers\\ContractDetailCredentialController@store");
-            API::router()->get("/([^/]+)", "Modules\\DSC\\Controllers\\ContractDetailCredentialController@show");
-            API::router()->put("/([^/]+)", "Modules\\DSC\\Controllers\\ContractDetailCredentialController@update");
-            API::router()->delete("/([^/]+)", "Modules\\DSC\\Controllers\\ContractDetailCredentialController@destroy");
         });
 
         API::router()->mount("/data-services", function () {
@@ -275,6 +266,15 @@ API::router()->mount("/api", function () {
             API::router()->get("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessController@show");
             API::router()->put("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessController@update");
             API::router()->delete("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessController@destroy");
+            API::router()->post("/([^/]+)/synchronize", "Modules\\DataServices\\Controllers\\DataServiceAccessController@synchronize");
+        });
+
+        API::router()->mount("/data-service-access-credentials", function () {
+            API::router()->get("/", "Modules\\DataServices\\Controllers\\DataServiceAccessCredentialController@index");
+            API::router()->post("/", "Modules\\DataServices\\Controllers\\DataServiceAccessCredentialController@store");
+            API::router()->get("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessCredentialController@show");
+            API::router()->put("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessCredentialController@update");
+            API::router()->delete("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessCredentialController@destroy");
         });
 
         API::router()->mount("/authorization-registry-bridge", function () {
