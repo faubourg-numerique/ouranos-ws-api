@@ -267,6 +267,7 @@ API::router()->mount("/api", function () {
             API::router()->put("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessController@update");
             API::router()->delete("/([^/]+)", "Modules\\DataServices\\Controllers\\DataServiceAccessController@destroy");
             API::router()->post("/([^/]+)/publish", "Modules\\DataServices\\Controllers\\DataServiceAccessController@publish");
+            API::router()->post("/([^/]+)/deploy", "Modules\\DataServices\\Controllers\\DataServiceAccessController@deploy");
         });
 
         API::router()->mount("/data-service-access-credentials", function () {

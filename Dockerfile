@@ -15,7 +15,10 @@ COPY ./src /var/www/api
 
 COPY --from=composer /app/vendor /var/www/api/vendor
 
-RUN a2enmod rewrite && \
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends openssh-client && \
+    rm -rf /var/lib/apt/lists/* && \
+    a2enmod rewrite && \
     a2dissite 000-default && \
     a2ensite api && \
     a2ensite data-models && \
