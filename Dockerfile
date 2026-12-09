@@ -16,7 +16,9 @@ COPY ./src /var/www/api
 COPY --from=composer /app/vendor /var/www/api/vendor
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends openssh-client && \
+    apt-get install -y --no-install-recommends libyaml-dev openssh-client && \
+    pecl install yaml-2.2.5 && \
+    docker-php-ext-enable yaml && \
     rm -rf /var/lib/apt/lists/* && \
     a2enmod rewrite && \
     a2dissite 000-default && \

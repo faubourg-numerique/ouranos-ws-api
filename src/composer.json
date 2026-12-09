@@ -20,6 +20,7 @@
         "archtechx/enums": "^0.3.0",
         "faubourg-numerique/ishare-tools-for-i4trust-php": "^1.0",
         "google/apiclient": "^2.0",
-        "guzzlehttp/guzzle": "^7.0"
+        "guzzlehttp/guzzle": "^7.0",
+        "symfony/yaml": "^5.4.53"
     }
 }
