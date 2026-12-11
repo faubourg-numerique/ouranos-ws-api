@@ -18,6 +18,11 @@ abstract class NgsiLdManager extends Manager
     protected Workspace $workspace;
     protected ?string $authorizationHeader = null;
 
+    public function getContextBrokerId(): string
+    {
+        return $this->contextBroker->id;
+    }
+
     public function __construct(Workspace $workspace, Service $service, ContextBroker $contextBroker, ?IdentityManager $identityManager = null, ?IdentityManagerGrant $identityManagerGrant = null)
     {
         $this->contextBroker = $contextBroker;

@@ -176,6 +176,9 @@ class EntityManager extends NgsiLdManager
             }
 
             $array = $response->getDecodedJsonBody();
+            if (!is_array($array) || !array_is_list($array)) {
+                throw new EntityManagerException\RetrievalException($response);
+            }
 
             foreach ($array as $element) {
                 $entities[] = new Entity($element);
